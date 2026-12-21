@@ -1,0 +1,69 @@
+application:
+  actions: actions
+  web: web-src
+
+  runtimeManifest:
+    database:
+      auto-provision: false
+      region: amer
+
+    packages:
+      CAPSTONE-APPBUILDER:
+        license: Apache-2.0
+
+        actions:
+          sign-up:
+            function: actions/sign-up/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+
+          sign-in:
+            function: actions/sign-in/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              JWT_SECRET: $JWT_SECRET
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true
+
+          validate-token:
+            function: actions/validate-token/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+              JWT_SECRET: $JWT_SECRET
+            annotations:
+              require-adobe-auth: false
+              final: true
+
+          ingest-products:
+            function: actions/ingest-products/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: true
+              include-ims-credentials: true
+              final: true
+
+          graphql:
+            function: actions/graphql/index.js
+            web: 'yes'
+            runtime: nodejs:22
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              include-ims-credentials: true
+              final: true

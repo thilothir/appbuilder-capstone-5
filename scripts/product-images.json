@@ -1,0 +1,162 @@
+{
+  "Headphones": {
+    "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e",
+    "source": "https://unsplash.com/photos/flatlay-photography-of-wireless-headphones-PDX_a_82obo",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb", "source": "https://unsplash.com/photos/black-wireless-headphones-on-white-table-lUMj2Zv5HUE" },
+      { "image": "https://images.unsplash.com/photo-1545127398-14699f92334b", "source": "https://unsplash.com/photos/gold-beats-wireless-headphones-bWZAPKm0zZE" }
+    ]
+  },
+  "Smart Speaker": {
+    "image": "https://images.unsplash.com/photo-1529359744902-86b2ab9edaea",
+    "source": "https://unsplash.com/photos/black-apple-homepod-speaker-on-table-876c-F8YBrg",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1519558260268-cde7e03a0152", "source": "https://unsplash.com/photos/turned-on-charcoal-google-home-mini-and-smartphone-anapPhJFRhM" },
+      { "image": "https://images.unsplash.com/photo-1761384409444-2f8359d67a69", "source": "https://unsplash.com/photos/a-white-smart-speaker-on-a-white-surface-kDCIBGqU0_0" }
+    ]
+  },
+  "Keyboard": {
+    "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3",
+    "source": "https://unsplash.com/photos/silver-and-white-computer-keyboard-PXaQXThG1FY",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef", "source": "https://unsplash.com/photos/black-and-orange-computer-keyboard-KYw1eUx1J7Y" },
+      { "image": "https://burst.shopifycdn.com/photos/colors-on-a-backlit-keyboard.jpg", "source": "https://www.shopify.com/stock-photos/photos/colors-on-a-backlit-keyboard" }
+    ]
+  },
+  "Webcam": {
+    "image": "https://images.unsplash.com/photo-1760348213920-d2a90ed705fd",
+    "source": "https://unsplash.com/photos/webcam-mounted-on-top-of-a-computer-monitor-Gq8qdtRwwJs",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1623949556303-b0d17d198863", "source": "https://unsplash.com/photos/black-and-silver-speaker-on-white-table-lq87UxGSiEQ" },
+      { "image": "https://images.unsplash.com/photo-1614588876378-b2ffa4520c22", "source": "https://unsplash.com/photos/black-and-gray-microphone-on-black-and-gray-microphone-VAoSKP_ocN0" }
+    ]
+  },
+  "T-Shirt": {
+    "image": "https://images.unsplash.com/photo-1581655353564-df123a1eb820",
+    "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1618354691373-d851c5c3a990", "source": "https://unsplash.com/photos/black-crew-neck-t-shirt-6Nub980bI3I" },
+      { "image": "https://images.unsplash.com/photo-1651761179569-4ba2aa054997", "source": "https://unsplash.com/photos/a-white-shirt-on-a-white-background-4rUYuwJ2vGw" }
+    ]
+  },
+  "Hoodie": {
+    "image": "https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77",
+    "source": "https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1680292783974-a9a336c10366", "source": "https://unsplash.com/photos/a-black-hoodie-that-says-ill-see-you-tomorrow-on-it-SXpun7pdECU" },
+      { "image": "https://burst.shopifycdn.com/photos/teen-fashion-hoodie-with-urban-neon.jpg", "source": "https://www.shopify.com/stock-photos/photos/teen-fashion-hoodie-with-urban-neon" }
+    ]
+  },
+  "Jacket": {
+    "image": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea",
+    "source": "https://unsplash.com/photos/brown-bomber-jacket-on-hanger-Fg15LdqpWrs",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1551028719-00167b16eac5", "source": "https://unsplash.com/photos/black-leather-zip-up-jacket-on-white-textile-nsRBbE6-YLs" },
+      { "image": "https://burst.shopifycdn.com/photos/woman-in-jean-jacket.jpg", "source": "https://www.shopify.com/stock-photos/photos/woman-in-jean-jacket" }
+    ]
+  },
+  "Sneakers": {
+    "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff",
+    "source": "https://unsplash.com/photos/unpaired-red-nike-sneaker-164_6wVEHfI",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa", "source": "https://unsplash.com/photos/green-and-black-nike-athletic-shoe-kP6knT7tjn4" },
+      { "image": "https://burst.shopifycdn.com/photos/fashionable-black-and-white-sneakers.jpg", "source": "https://www.shopify.com/stock-photos/photos/fashionable-black-and-white-sneakers" }
+    ]
+  },
+  "Desk Lamp": {
+    "image": "https://images.unsplash.com/photo-1519219788971-8d9797e0928e",
+    "source": "https://unsplash.com/photos/gray-balanced-arm-lamp-on-brown-wooden-table-3A4XZUopCJA",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1769255119650-f658d3dbc397", "source": "https://unsplash.com/photos/a-modern-lamp-with-a-wooden-base-glows-softly-VdrwI_63-Po" },
+      { "image": "https://burst.shopifycdn.com/photos/vintage-lamp-and-house-plant.jpg", "source": "https://www.shopify.com/stock-photos/photos/vintage-lamp-and-house-plant" }
+    ]
+  },
+  "Coffee Maker": {
+    "image": "https://images.unsplash.com/photo-1608354580875-30bd4168b351",
+    "source": "https://unsplash.com/photos/black-and-silver-coffee-maker-xPSBoaJNs2g",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1707241358597-bafcc8a8e73d", "source": "https://unsplash.com/photos/a-coffee-maker-is-making-a-cup-of-coffee-A_90G6Ta56A" },
+      { "image": "https://burst.shopifycdn.com/photos/coffee-machine-pour-close-up.jpg", "source": "https://www.shopify.com/stock-photos/photos/coffee-machine-pour-close-up" }
+    ]
+  },
+  "Throw Pillow": {
+    "image": "https://images.unsplash.com/photo-1629949009765-40fc74c9ec21",
+    "source": "https://unsplash.com/photos/white-throw-pillow-on-gray-sofa-zTY9OwAfOrg",
+    "alternates": [
+      { "image": "https://burst.shopifycdn.com/photos/color-modern-couch-pillow.jpg", "source": "https://www.shopify.com/stock-photos/photos/color-modern-couch-pillow" },
+      { "image": "https://burst.shopifycdn.com/photos/geometric-decorative-pillow.jpg", "source": "https://www.shopify.com/stock-photos/photos/geometric-decorative-pillow" }
+    ]
+  },
+  "Wall Clock": {
+    "image": "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c",
+    "source": "https://unsplash.com/photos/round-analog-wall-clock-pointing-at-1009-L0xOtAnv94Y",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1763218772915-e72a516812f6", "source": "https://unsplash.com/photos/a-wall-clock-casting-a-shadow-on-a-wall-62zi8-Rnbqg" },
+      { "image": "https://burst.shopifycdn.com/photos/white-clock.jpg", "source": "https://www.shopify.com/stock-photos/photos/white-clock" }
+    ]
+  },
+  "Cookbook": {
+    "image": "https://images.unsplash.com/photo-1542010589005-d1eacc3918f2",
+    "source": "https://unsplash.com/photos/green-leaf-on-cookbook-hwy3W3qFjgM",
+    "alternates": [
+      { "image": "https://burst.shopifycdn.com/photos/handwritten-cookbook-lays-open-on-a-wooden-surface.jpg", "source": "https://www.shopify.com/stock-photos/photos/handwritten-cookbook-lays-open-on-a-wooden-surface" },
+      { "image": "https://burst.shopifycdn.com/photos/fresh-bread-covered-in-fruit-with-a-book.jpg", "source": "https://www.shopify.com/stock-photos/photos/fresh-bread-covered-in-fruit-with-a-book" }
+    ]
+  },
+  "Novel": {
+    "image": "https://images.unsplash.com/photo-1508169351866-777fc0047ac5",
+    "source": "https://unsplash.com/photos/opened-book-6H9H-tYPUQQ",
+    "alternates": [
+      { "image": "https://burst.shopifycdn.com/photos/red-book-rests-on-wood.jpg", "source": "https://www.shopify.com/stock-photos/photos/red-book-rests-on-wood" },
+      { "image": "https://burst.shopifycdn.com/photos/fanned-out-book-pages-against-a-pink-background.jpg", "source": "https://www.shopify.com/stock-photos/photos/fanned-out-book-pages-against-a-pink-background" }
+    ]
+  },
+  "Travel Guide": {
+    "image": "https://images.unsplash.com/photo-1613236213669-bc9d468760fe",
+    "source": "https://unsplash.com/photos/brown-and-white-book-on-brown-wooden-table-6vaKrwTGpsk",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1748016276313-7f9b25de7376", "source": "https://unsplash.com/photos/a-person-flips-through-a-travel-journal-7kyrPhXNWO8" },
+      { "image": "https://burst.shopifycdn.com/photos/open-notebook-on-world-map.jpg", "source": "https://www.shopify.com/stock-photos/photos/open-notebook-on-world-map" }
+    ]
+  },
+  "Notebook": {
+    "image": "https://images.unsplash.com/photo-1761322572550-967ea8c0bfd9",
+    "source": "https://unsplash.com/photos/open-notebook-with-pen-and-pencils-on-desk-n9AaeihA9HI",
+    "alternates": [
+      { "image": "https://burst.shopifycdn.com/photos/notebook-and-glasses.jpg", "source": "https://www.shopify.com/stock-photos/photos/notebook-and-glasses" },
+      { "image": "https://burst.shopifycdn.com/photos/school-notebook-flatlay.jpg", "source": "https://www.shopify.com/stock-photos/photos/school-notebook-flatlay" }
+    ]
+  },
+  "Yoga Mat": {
+    "image": "https://images.unsplash.com/photo-1763004871583-4183d64096b1",
+    "source": "https://unsplash.com/photos/two-rolled-yoga-mats-stand-against-a-wall-YmaOkRjoBVc",
+    "alternates": [
+      { "image": "https://burst.shopifycdn.com/photos/yoga-mat-product-shot.jpg", "source": "https://www.shopify.com/stock-photos/photos/yoga-mat-product-shot" },
+      { "image": "https://burst.shopifycdn.com/photos/hands-hold-up-a-pink-yoga-mat-outdoors.jpg", "source": "https://www.shopify.com/stock-photos/photos/hands-hold-up-a-pink-yoga-mat-outdoors" }
+    ]
+  },
+  "Water Bottle": {
+    "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8",
+    "source": "https://unsplash.com/photos/green-bottle-on-white-table-reEySFadyJQ",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1616118132534-381148898bb4", "source": "https://unsplash.com/photos/clear-plastic-bottle-on-white-table-edBR3b2JAuA" },
+      { "image": "https://images.unsplash.com/photo-1762681206108-ce20fc3cf7c2", "source": "https://unsplash.com/photos/black-water-bottle-on-a-rustic-wooden-surface-outdoors-un7R0-iSfDs" }
+    ]
+  },
+  "Dumbbell Set": {
+    "image": "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c",
+    "source": "https://unsplash.com/photos/a-couple-of-black-dumbs-sitting-on-top-of-each-other-H-qxKCedhcc",
+    "alternates": [
+      { "image": "https://burst.shopifycdn.com/photos/exercise-free-weights.jpg", "source": "https://www.shopify.com/stock-photos/photos/exercise-free-weights" },
+      { "image": "https://burst.shopifycdn.com/photos/two-dumbells-against-a-dark-red-background.jpg", "source": "https://www.shopify.com/stock-photos/photos/two-dumbells-against-a-dark-red-background" }
+    ]
+  },
+  "Running Belt": {
+    "image": "https://images.unsplash.com/photo-1562728549-cc469ddf0965",
+    "source": "https://unsplash.com/photos/woman-in-white-and-black-t-shirt-and-blue-denim-shorts-with-blue-fanny-pack-1L0o_htiew8",
+    "alternates": [
+      { "image": "https://images.unsplash.com/photo-1645276281394-395ff9f072a7", "source": "https://unsplash.com/photos/a-black-leather-fanny-bag-with-a-red-and-green-stripe-9-8GkHUKnM8" },
+      { "image": "https://images.unsplash.com/photo-1789110854612-12d259eaf0e5", "source": "https://unsplash.com/photos/person-wearing-iridescent-orange-fanny-pack-Yz8VScYQ3-I" }
+    ]
+  }
+}

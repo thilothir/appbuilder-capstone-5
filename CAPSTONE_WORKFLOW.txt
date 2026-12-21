@@ -1,0 +1,443 @@
+=====================================================================
+CAPSTONE PROJECT - ZYNKART ONLINE STORE (Adobe App Builder)
+Step-by-step explanation of the code and the reasons behind it
+=====================================================================
+
+1. PROJECT OVERVIEW
+---------------------------------------------------------------------
+An online store built on Adobe App Builder. Users sign up, log in, and
+then browse, search, filter and sort products and open product details.
+
+Technology stack
+  - Backend : Adobe I/O Runtime serverless actions (Node.js 22)
+  - Database: Adobe App Builder Database (@adobe/aio-lib-db), accessed
+              through a shared connection helper
+  - API     : GraphQL (graphql package) for reading product data
+  - Auth    : bcryptjs for password hashing, JSON Web Tokens (JWT)
+              for sessions
+  - Frontend: React 16 + react-router-dom v6 (HashRouter), served from
+              web-src/
+
+Folder layout
+  app.config.yaml            Declares all actions and their settings
+  actions/db.js              Shared database connection helper
+  actions/sign-up/           Registers a new user
+  actions/sign-in/           Verifies credentials, issues a JWT
+  actions/validate-token/    Verifies a JWT
+  actions/graphql/           Product read API (search/filter/sort/page)
+  actions/ingest-products/   Admin-only product loading / image update
+  actions/slug.js            slugify() and uniqueSlug() for product URLs
+  actions/utils.js           Generic helper functions
+  web-src/src/api.js         Frontend client for the actions + session
+  web-src/src/graphql.js     GraphQL queries used by the UI
+  web-src/src/slug.js        isObjectId() - id vs. slug detection
+  web-src/src/components/    App, Login, ProtectedRoute, ProductList,
+                             ProductDetails, SiteHeader, SiteFooter,
+                             Skeleton, ActionsForm
+  test/                      Jest unit tests
+
+
+2. STEP 1 - ACTION CONFIGURATION (app.config.yaml)
+---------------------------------------------------------------------
+What was done
+  Five web actions were declared: sign-up, sign-in, validate-token,
+  ingest-products and graphql.
+
+Why
+  - Each responsibility is its own small action, so it can be tested,
+    deployed and secured independently.
+  - JWT_SECRET is injected from the environment ($JWT_SECRET) and never
+    written in source code, so the secret is not committed to git.
+  - require-adobe-auth is false for the public store actions (users are
+    not Adobe users) but TRUE for ingest-products, because loading or
+    changing catalog data must only be possible for an authorised
+    Adobe identity.
+  - "final: true" prevents callers from overriding the inputs above
+    (for example JWT_SECRET) with request parameters.
+  - include-ims-credentials is enabled for actions that need to reach
+    the database, because the DB helper generates an access token.
+
+
+3. STEP 2 - DATABASE HELPER (actions/db.js)
+---------------------------------------------------------------------
+What was done
+  One function, connectDB(params), generates an access token with the
+  Adobe SDK, initialises aio-lib-db for the "amer" region and returns a
+  connected client.
+
+Why
+  - The connection logic is written once and reused by every action
+    (no duplication, one place to change the region).
+  - Every action that opens a client closes it in a "finally" block so
+    connections are never leaked, even when an error occurs.
+
+
+4. STEP 3 - USER REGISTRATION (actions/sign-up/index.js)
+---------------------------------------------------------------------
+What was done
+  1. Validates name, email format and password (12-72 characters).
+  2. Normalises the email (trim + lower case).
+  3. Rejects the request with 409 if the email already exists.
+  4. Hashes the password with bcrypt (cost factor 12).
+  5. Inserts the user with createdAt and returns 201.
+
+Why
+  - Server-side validation is mandatory: client-side checks can be
+    bypassed.
+  - Password is NEVER stored in plain text; only the bcrypt hash is
+    saved, so a database leak does not reveal passwords.
+  - The 72-character upper limit exists because bcrypt ignores bytes
+    beyond 72; the 12-character minimum enforces a reasonable strength.
+  - Lower-casing the email prevents duplicates such as A@x.com / a@x.com.
+  - findUser() treats the database's "not found" error as "no user"
+    instead of crashing, because the collection may not exist yet.
+  - Errors return a generic message ("Registration failed") while the
+    details go only to the server log, so internals are not leaked.
+
+
+5. STEP 4 - LOGIN (actions/sign-in/index.js)
+---------------------------------------------------------------------
+What was done
+  1. Validates that email and password are present.
+  2. Looks the user up by normalised email.
+  3. Compares the password with the stored hash using bcrypt.compare.
+  4. On success signs a JWT (payload: user id, HS256, expires in 1 hour)
+     and returns the token plus the user's id, name and email.
+
+Why
+  - The same generic "Invalid credentials" (401) message is returned
+    whether the email or the password was wrong, so attackers cannot
+    discover which emails are registered.
+  - passwordHash is never sent back to the client.
+  - A short 1 hour expiry limits the damage if a token is stolen.
+  - The algorithm is fixed to HS256 so the token type cannot be
+    switched.
+  - The action refuses to run if JWT_SECRET is not configured, rather
+    than signing with an empty/default secret.
+
+
+6. STEP 5 - TOKEN VALIDATION (actions/validate-token/index.js)
+---------------------------------------------------------------------
+What was done
+  Reads the token from the "Authorization: Bearer <token>" header (or a
+  "token" parameter), verifies signature and expiry with jwt.verify
+  (HS256 only) and returns valid/userId/expiresAt, or 401 when invalid.
+
+Why
+  - The frontend cannot verify a JWT itself (the secret must stay on the
+    server), so a dedicated action answers "is this session still good?".
+  - Restricting "algorithms" to HS256 blocks the classic "alg: none"
+    and algorithm-confusion attacks.
+  - Expired and tampered tokens both give the same 401 response.
+
+
+7. STEP 6 - PRODUCT API WITH GRAPHQL (actions/graphql/index.js)
+---------------------------------------------------------------------
+What was done
+  - Defined a schema: Product, ProductPage and a ProductSort enum
+    (PRICE_ASC, PRICE_DESC, NAME_ASC, NAME_DESC, NEWEST).
+  - Query products(search, category, minPrice, maxPrice, sort, page,
+    pageSize) returns a page of products with total and totalPages.
+  - Query product(id, slug) returns one product, looked up by id or
+    by its exact unique slug (see section 17).
+  - Product has a "slug" field (e.g. classic-coffee-maker).
+
+Why GraphQL
+  - The list page needs few fields (id, name, category, price, image)
+    while the details page also needs description and stock. With
+    GraphQL each screen asks only for what it needs from one endpoint.
+
+Why the implementation looks like this
+  - Only active products are returned (isActive is not false).
+  - Search/category use a case-insensitive regex, and the user's text is
+    passed through escapeRegex() so special characters cannot be used to
+    craft expensive or malicious regular expressions (ReDoS/injection).
+  - pageSize is clamped between 1 and 100 and page is at least 1, so a
+    client cannot request the entire database in one call.
+  - Sort maps are whitelisted via the enum, and every sort has "_id" as
+    a tie-breaker so pagination order is stable (no duplicated or
+    skipped items between pages).
+  - A document's _id may be an ObjectId or a string, so the lookup tries
+    the ObjectId form first and falls back to a string match.
+  - The total count and the page of items are fetched in parallel
+    (Promise.all) to save one database round trip per request.
+  - The query length is limited to 10,000 characters, and errors return
+    a generic message.
+
+
+8. STEP 7 - PRODUCT INGESTION (actions/ingest-products/index.js)
+---------------------------------------------------------------------
+What was done
+  - Accepts an array (or JSON string) of 1-500 products.
+  - normalize() validates name, category, price >= 0, stock >= 0 and
+    fills defaults (description, isActive, createdAt, updatedAt).
+  - Default mode: insertMany of the validated products.
+  - updateImages mode: bulk updates the image URL of existing products
+    (matched by name + category) only if the current image is an old
+    picsum.photos placeholder or equals the supplied previousImage.
+    Requires HTTPS image URLs.
+  - Every inserted product gets a unique slug generated from its name
+    (duplicates get -2, -3 ...).
+  - backfillSlugs mode (backfillSlugs: true) adds slugs to existing
+    products that have none.
+
+Why
+  - The catalog needs a repeatable, safe way to load data without
+    hand-editing the database.
+  - A batch limit (500) protects the action from timeouts and abuse.
+  - Validation of the WHOLE batch happens first: if any product is
+    invalid nothing is written, and the invalid indexes are reported.
+  - Requiring HTTPS image URLs prevents mixed-content warnings and
+    non-web URL schemes.
+  - The image update only replaces placeholder (or explicitly expected)
+    images, so it can never overwrite images that were curated by hand.
+  - It requires Adobe authentication (see Step 1), so shoppers cannot
+    modify the catalog.
+
+
+9. STEP 8 - FRONTEND API LAYER (web-src/src/api.js, graphql.js)
+---------------------------------------------------------------------
+What was done
+  - api.js wraps every action call: signUp, signIn, validateToken and
+    graphqlRequest. It also stores/reads/clears the token and user in
+    localStorage (saveSession, getToken, getUser, clearSession).
+  - call() extracts the server's "message" from error responses so the
+    UI shows "Invalid credentials" instead of a raw HTTP error.
+  - graphql.js holds the queries. A shared fragment (ProductFields)
+    defines the common fields once; gqlQuery() throws the first GraphQL
+    error so components can use a simple try/catch pattern.
+
+Why
+  - Components never talk to HTTP directly; they use one thin layer.
+    Changing an endpoint or the storage mechanism needs one edit.
+  - The fragment avoids repeating the same field list in each query.
+
+
+10. STEP 9 - LOGIN / SIGN-UP SCREEN (components/Login.js)
+---------------------------------------------------------------------
+What was done
+  - Classic centred card layout (.auth-page / .auth-card) with the
+    Zynkart brand, a tagline and a serif heading. The site header and
+    footer are NOT shown on this page.
+  - One form toggles between "Log in" and "Sign up".
+  - After sign-up it shows "Account created. Please log in."
+  - After log-in it saves the session, informs the app (onAuth) and
+    navigates to /products.
+  - Fields have labels, autocomplete hints, min/max length and
+    "required"; the button is disabled while the request is running.
+  - A "mounted" ref prevents state updates after the component has
+    unmounted.
+
+Why
+  - Reusing one component for both modes avoids duplicate code.
+  - Proper labels / autocomplete / role="status" make the form
+    accessible and password-manager friendly.
+  - The disabled button prevents double submissions.
+
+
+11. STEP 10 - PROTECTED ROUTES (components/ProtectedRoute.js)
+---------------------------------------------------------------------
+What was done
+  The wrapper checks that a token exists, then asks the validate-token
+  action whether it is still valid. If valid, it renders the page; if
+  not, it clears the session, informs the app and redirects to /login.
+
+Why
+  - Merely having a token in localStorage is not proof of a valid
+    session (it could be expired or forged). Verifying it on the server
+    is the correct check.
+  - The "cancelled" flag avoids updating state after navigation away.
+
+
+12. STEP 11 - APPLICATION SHELL AND ROUTING (components/App.js)
+---------------------------------------------------------------------
+What was done
+  - HashRouter routes: / -> /products, /login, /actions, /products,
+    /products/:slug and a catch-all that redirects to /products.
+  - /products and /products/:slug are wrapped by guard(), which sends
+    anonymous users to /login. /actions is public.
+  - Pages are lazy-loaded (React.lazy + Suspense) and an ErrorBoundary
+    shows a friendly message instead of a blank page if rendering fails.
+  - SiteHeader and SiteFooter are rendered only when a user is logged
+    in: {user && <SiteHeader/>} and {user && <SiteFooter/>}.
+  - While a lazy page loads, a PageSkeleton is shown (section 13b).
+
+Why
+  - HashRouter works on static hosting without server-side rewrite
+    rules (App Builder serves static files).
+  - Lazy loading keeps the first download small.
+  - The ErrorBoundary prevents one component error from breaking the
+    whole app.
+
+CHANGE MADE IN THIS SESSION - hide "Products" until login
+  Before : the "Products" link was always visible, even on the login
+           page, and clicking it just bounced anonymous users back to
+           /login.
+  After  : the link is rendered only when "user" is set, together with
+           the Log out button. Anonymous visitors see only
+           "Log in / Sign up".
+  Why    : the products pages are protected, so showing a link that
+           can never be opened by a logged-out user is confusing. This
+           matches the requirement that products are available only
+           after login. The route guard remains in place, so typing
+           /#/products manually still redirects to the login page
+           (the link hiding is only UI; the guard is the real
+           protection).
+
+
+12b. HEADER AND FOOTER (SiteHeader.js, SiteFooter.js)
+---------------------------------------------------------------------
+  - SiteHeader: dark promo bar ("Free shipping over $50 - 30-day easy
+    returns"), the serif ZYNKART brand, and navigation: Shop, Actions
+    and "Log out (name)".
+  - SiteFooter: four link columns and a copyright line.
+  - Both appear only after login, like a classic web store. The promo
+    and footer text is placeholder copy.
+
+12c. ACTIONS PAGE (components/ActionsForm.js, route /actions)
+---------------------------------------------------------------------
+  - A small tester page for every deployed action: pick an action,
+    edit the headers/params as JSON, press Invoke, see the response.
+  - The stored JWT is sent automatically as the Authorization header.
+  - The action URLs come from web-src/src/config.json, which aio
+    generates (it is gitignored). Actions are plain HTTP web actions
+    called with fetch; they are not React routes.
+
+13. STEP 12 - PRODUCT LIST (components/ProductList.js)
+---------------------------------------------------------------------
+What was done
+  - Filters: search, category, min price, max price and sort order, with
+    Apply and Reset buttons and pagination of 12 items per page.
+  - "filters" (what the user is typing) is separated from "applied"
+    (what was submitted), so a request is made only on Apply, not on
+    every keystroke. Changing the sort applies immediately.
+  - Any filter change resets to page 1.
+  - A "cancelled" flag ignores outdated responses (race conditions).
+  - Loading shows a skeleton grid; error and "No products found."
+    states are shown as text.
+  - Each card links to /products/<slug> (falls back to the id).
+
+Why
+  - Separating typed vs applied values saves needless API calls.
+  - Resetting to page 1 avoids landing on a page that no longer exists
+    after the result set shrinks.
+  - Ignoring stale responses prevents old results from overwriting new
+    ones.
+
+
+13b. SKELETON LOADING (components/Skeleton.js)
+---------------------------------------------------------------------
+  - ProductGridSkeleton, ProductDetailsSkeleton and PageSkeleton are
+    grey shimmering placeholders shaped like the real content, used by
+    ProductList, ProductDetails, ProtectedRoute and the Suspense
+    fallback instead of "Loading..." text.
+  - Screen readers get a hidden status text (.sr-only), and the shimmer
+    is switched off for users with prefers-reduced-motion.
+
+14. STEP 13 - PRODUCT DETAILS (components/ProductDetails.js)
+---------------------------------------------------------------------
+What was done
+  Reads the :slug URL parameter. If it looks like an ObjectId it queries
+  by id (old links keep working), otherwise by slug. Uses
+  PRODUCT_DETAILS_QUERY (adds description and stock) and shows name,
+  category, price, description and image, with a skeleton while
+  loading and an error state.
+
+Why
+  - The list query is deliberately small; extra fields are fetched only
+    when the user opens one product.
+
+
+15. STEP 14 - HOW PRODUCT IMAGES WORK AND IMAGE LOADING
+---------------------------------------------------------------------
+Where the images come from
+  The API does NOT serve image files. Each product document stores a
+  URL in its "image" field (GraphQL type Product.image: String). The
+  browser downloads the picture straight from that URL with a normal
+  <img src="..."> tag. The files visible in the browser's Network tab
+  (photo-xxxx...) are images hosted by an external image provider whose
+  URLs were loaded into the database through ingest-products.
+
+Why this approach
+  - It is the standard pattern for product catalogs: the database holds
+    small text URLs, the images are served by a storage/CDN.
+  - The API and database stay light and fast, and the browser can cache
+    the images.
+  - For a production system the images should be moved to your own
+    storage/CDN, because third-party URLs can change or disappear.
+
+Image-related code and why
+  - width/height are set on every <img>, so the browser reserves space
+    and the page does not jump while images load (no layout shift).
+  - ProductList: the first 4 images use loading="eager" (they are
+    visible immediately), the rest use loading="lazy" so off-screen
+    images are not downloaded until needed.
+  - decoding="async" lets the browser decode images without blocking
+    the page.
+  - List images use alt="" because the product name is already shown as
+    text right beside them (avoids screen readers reading it twice);
+    the details image uses alt={product.name}.
+
+CHANGE MADE IN THIS SESSION - broken image fallback
+  Added onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
+  to the <img> in ProductList.js and ProductDetails.js.
+  Why: if an external image URL fails (removed, blocked or offline),
+  the browser would show an ugly broken-image icon. Now the image is
+  hidden instead, while the reserved space keeps the layout stable.
+
+
+15b. PRODUCT-NAME URLS (SLUGS)
+---------------------------------------------------------------------
+  The URL shows the product name instead of the database id:
+    /#/products/classic-coffee-maker
+  - A unique "slug" is stored on each product (actions/slug.js) when it
+    is ingested; clashes get -2, -3 suffixes.
+  - The graphql action finds the product with an exact match on the
+    slug (no regex), so it is safe and fast.
+  - Existing products need a one-time backfill after deploying:
+      aio runtime action invoke CAPSTONE-APPBUILDER/__secured_ingest-products --param backfillSlugs true --result
+  - If the deployed graphql action is older than the UI, the list page
+    shows 'Cannot query field "slug"'. Run aio app deploy to fix it.
+
+16. SECURITY SUMMARY
+---------------------------------------------------------------------
+  - Passwords hashed with bcrypt; hashes never returned to the client.
+  - JWT secret comes from the environment; HS256 pinned; 1 hour expiry.
+  - Generic error messages to clients, detailed errors only in logs.
+  - Input validated on the server for every action.
+  - Regex input escaped; page size capped; query length capped.
+  - Catalog-changing action requires Adobe authentication.
+  - Protected pages verify the token on the server.
+  - Note: the JWT is kept in localStorage, which is simple but can be
+    read by injected scripts (XSS). This is an accepted trade-off for
+    this capstone; an HttpOnly cookie would be safer in production.
+
+
+17. TESTING AND RUNNING
+---------------------------------------------------------------------
+  Tests (Jest) in the test/ folder cover graphql, ingest-products,
+  product seeding, utils, sign-up and sign-in.
+
+  Commands
+    npm test          run unit tests
+    npm run lint      lint backend, tests and web-src
+    aio app db provision   create the App Builder database (first time)
+    aio app run       run locally (UI at https://localhost:9080)
+    aio app deploy    deploy to Adobe I/O Runtime
+
+  Typical user flow to demonstrate
+    1. Open the app -> the login card appears; no header or footer.
+    2. Sign up (password of at least 12 characters), then log in.
+    3. The Zynkart header and footer appear.
+    4. Search / filter / sort / paginate the products (skeleton cards
+       show while loading).
+    5. Open a product; the URL shows its name.
+    6. Open Actions to invoke any action manually.
+    7. Log out -> header and footer disappear and /products redirects
+       to the login page.
+
+  Note: the UI changes were not verified in a browser by the assistant,
+  and the slug backend changes need aio app deploy plus the backfill
+  command before they work. test/validate-token.test.js does not exist
+  yet and has to be added by the project owner.
+=====================================================================
