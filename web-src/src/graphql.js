@@ -51,8 +51,8 @@ export const PRODUCT_DETAILS_QUERY = `
   }
 `
 
-export async function gqlQuery (query, variables = {}) {
-  const res = await graphqlRequest(query, variables)
+export async function gqlQuery (query, variables = {}, options = {}) {
+  const res = await graphqlRequest(query, variables, options)
   if (res.errors && res.errors.length) {
     throw new Error(res.errors[0].message)
   }

@@ -1,10 +1,10 @@
-import React, { Component, Suspense, lazy, useState } from 'react'
+import React, { Component, Suspense, lazy, useEffect, useState } from 'react'
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from './ProtectedRoute'
 import SiteHeader from './SiteHeader'
 import SiteFooter from './SiteFooter'
 import { PageSkeleton } from './Skeleton'
-import { getUser, clearSession } from '../api'
+import { getUser, clearSession, SESSION_CLEARED_EVENT } from '../api'
 
 const Login = lazy(() => import('./Login'))
 const ProductList = lazy(() => import('./ProductList'))
@@ -35,7 +35,13 @@ class ErrorBoundary extends Component {
 }
 
 export default function App () {
-  const [user, setUser] = useState(getUser())
+  const [user, setUser] = useState(getUser)
+
+  useEffect(() => {
+    const onSessionCleared = () => setUser(null)
+    window.addEventListener(SESSION_CLEARED_EVENT, onSessionCleared)
+    return () => window.removeEventListener(SESSION_CLEARED_EVENT, onSessionCleared)
+  }, [])
 
   const logout = () => {
     clearSession()

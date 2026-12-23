@@ -1,5 +1,6 @@
 const { graphql, buildSchema } = require('graphql');
 const connectDB = require('../db');
+const { authenticate, AuthenticationError, unauthorized } = require('../auth');
 
 const schema = buildSchema(`
   enum ProductSort {
@@ -137,6 +138,7 @@ async function main(params) {
   let client;
 
   try {
+    authenticate(params);
     const { query, variables, operationName } = params;
 
     if (typeof query !== 'string' || !query.trim() || query.length > 10000) {
@@ -160,6 +162,7 @@ async function main(params) {
 
     return { statusCode: 200, body: result };
   } catch (error) {
+    if (error instanceof AuthenticationError) return unauthorized(error);
     console.error('GraphQL action error:', error.message);
 
     return {
