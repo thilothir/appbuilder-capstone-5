@@ -14,21 +14,22 @@
  *
  */
 
-async function actionWebInvoke (actionUrl, headers = {}, params = {}, options = { method: 'POST' }) {
+async function actionWebInvoke (actionUrl, headers = {}, params = {}, { method = 'POST', signal } = {}) {
   const actionHeaders = {
     'Content-Type': 'application/json',
     ...headers
   }
 
   const fetchConfig = {
-    headers: actionHeaders
+    headers: actionHeaders,
+    signal
   }
 
   if (window.location.hostname === 'localhost') {
     actionHeaders['x-ow-extra-logging'] = 'on'
   }
 
-  fetchConfig.method = options.method.toUpperCase()
+  fetchConfig.method = method.toUpperCase()
 
   if (fetchConfig.method === 'GET') {
     actionUrl = new URL(actionUrl)
@@ -39,15 +40,19 @@ async function actionWebInvoke (actionUrl, headers = {}, params = {}, options = 
 
   const response = await fetch(actionUrl, fetchConfig)
 
-  let content = await response.text()
+  const text = await response.text()
+  let content = text
+  try {
+    content = JSON.parse(text)
+  } catch (e) {
+    // Non-JSON action responses are returned as text.
+  }
 
   if (!response.ok) {
-    throw new Error(`failed request to '${actionUrl}' with status: ${response.status} and message: ${content}`)
-  }
-  try {
-    content = JSON.parse(content)
-  } catch (e) {
-    // response is not json
+    const error = new Error(`failed request to '${actionUrl}' with status: ${response.status} and message: ${text}`)
+    error.status = response.status
+    error.body = content
+    throw error
   }
   return content
 }

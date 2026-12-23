@@ -63,6 +63,7 @@ application:
             runtime: nodejs:22
             inputs:
               LOG_LEVEL: debug
+              JWT_SECRET: $JWT_SECRET
             annotations:
               require-adobe-auth: false
               include-ims-credentials: true

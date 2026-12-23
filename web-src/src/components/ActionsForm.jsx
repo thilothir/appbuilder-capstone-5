@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import allActions from '../config.json'
-import actionWebInvoke from '../utils'
-import { getToken } from '../api'
+import { invokeAction } from '../api'
 
 // config.json lists each action twice; keep only the "package/action" keys
 const actions = Object.keys(allActions).filter((key) => key.includes('/'))
@@ -26,11 +25,7 @@ export default function ActionsForm () {
     const started = Date.now()
     try {
       const requestHeaders = parseJson(headers)
-      const token = getToken()
-      if (token && !requestHeaders.Authorization && !requestHeaders.authorization) {
-        requestHeaders.Authorization = `Bearer ${token}`
-      }
-      const response = await actionWebInvoke(allActions[selected], requestHeaders, parseJson(params))
+      const response = await invokeAction(selected, parseJson(params), requestHeaders)
       setResult(`time: ${Date.now() - started} ms\n${JSON.stringify(response, null, 2)}`)
     } catch (err) {
       setFailed(true)

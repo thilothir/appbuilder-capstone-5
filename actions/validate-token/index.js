@@ -1,33 +1,8 @@
-const jwt = require('jsonwebtoken');
+const { authenticate, AuthenticationError, unauthorized } = require('../auth');
 
 async function main(params) {
   try {
-    if (!params.JWT_SECRET) {
-      throw new Error('JWT_SECRET is not configured');
-    }
-
-    const header = params.__ow_headers && params.__ow_headers.authorization;
-    const token =
-      header && header.startsWith('Bearer ')
-        ? header.substring(7)
-        : params.token;
-
-    if (typeof token !== 'string' || !token) {
-      return {
-        statusCode: 401,
-        body: { success: false, valid: false, message: 'Token is required' }
-      };
-    }
-
-    let payload;
-    try {
-      payload = jwt.verify(token, params.JWT_SECRET, { algorithms: ['HS256'] });
-    } catch (e) {
-      return {
-        statusCode: 401,
-        body: { success: false, valid: false, message: 'Invalid or expired token' }
-      };
-    }
+    const payload = authenticate(params);
 
     return {
       statusCode: 200,
@@ -39,6 +14,7 @@ async function main(params) {
       }
     };
   } catch (error) {
+    if (error instanceof AuthenticationError) return unauthorized(error);
     console.error('Token validation error:', error.message);
 
     return {

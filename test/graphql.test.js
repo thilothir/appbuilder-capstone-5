@@ -1,7 +1,15 @@
 jest.mock('../actions/db', () => jest.fn())
 
 const connectDB = require('../actions/db')
-const { main } = require('../actions/graphql')
+const jwt = require('jsonwebtoken')
+const { main: graphqlMain } = require('../actions/graphql')
+const JWT_SECRET = 'graphql-test-secret'
+const authorization = `Bearer ${jwt.sign({ sub: 'test-user' }, JWT_SECRET, { expiresIn: '1h' })}`
+const main = params => graphqlMain({
+  JWT_SECRET,
+  __ow_headers: { authorization },
+  ...params
+})
 
 const documents = [
   { _id: '1', name: 'Headphones', category: 'Electronics', price: 10 },
@@ -44,6 +52,22 @@ beforeEach(() => {
     collection: jest.fn().mockResolvedValue(collection),
     close: jest.fn().mockResolvedValue()
   })
+})
+
+test('requires a bearer token before opening the database', async () => {
+  const response = await main({ query, __ow_headers: {} })
+
+  expect(response.statusCode).toBe(401)
+  expect(response.headers['WWW-Authenticate']).toBe('Bearer')
+  expect(connectDB).not.toHaveBeenCalled()
+})
+
+test('rejects expired sessions before opening the database', async () => {
+  const expired = jwt.sign({ sub: 'test-user' }, JWT_SECRET, { expiresIn: -1 })
+  const response = await main({ query, __ow_headers: { authorization: `Bearer ${expired}` } })
+
+  expect(response.statusCode).toBe(401)
+  expect(connectDB).not.toHaveBeenCalled()
 })
 
 test.each(['electronics', 'Electronics', 'eLeCtRoNiCs', 'Electronic', ' elec '])(
