@@ -8,7 +8,7 @@ async function connectDB(params) {
 
   const db = await libDb.init({
     token: token.access_token,
-    region: 'apac'
+    region: 'amer'
   });
 
   return db.connect();
