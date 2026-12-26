@@ -2,6 +2,11 @@
 
 Welcome to my Adobe I/O Application!
 
+## Stage URLs
+
+- **Runtime/static base:** https://266146-thilothiappbuilder-stage.adobeio-static.net
+- **Local preview:** https://experience.adobe.com/?devMode=true#/custom-apps/?localDevUrl=https://localhost:9080
+
 ## Setup
 
 - Populate the `.env` file in the project root and fill it as shown [below](#env)
